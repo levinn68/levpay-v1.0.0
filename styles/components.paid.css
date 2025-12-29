@@ -1,0 +1,208 @@
+/* styles/components.paid.css (FINAL CLEAN - NO DUPLICATE) */
+
+/* ===== Paid Modal Base ===== */
+.paid{ position:fixed; inset:0; display:none; place-items:center; padding:18px 14px; z-index:9999; }
+.paid.is-open{ display:grid; }
+
+.paid__backdrop{ position:absolute; inset:0; background:rgba(0,0,0,.55); backdrop-filter: blur(10px); }
+
+.paid__modal{
+  position:relative;
+  width:min(560px, 96vw);
+  border-radius:22px;
+  background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+  border:1px solid rgba(255,255,255,.10);
+  box-shadow: 0 30px 90px rgba(0,0,0,.55);
+  overflow:hidden;
+}
+.paid__modal::before{
+  content:""; position:absolute; inset:-2px; z-index:0;
+  background:
+    radial-gradient(800px 420px at 30% 0%, rgba(34,197,94,.18), transparent 60%),
+    radial-gradient(700px 420px at 80% 10%, rgba(59,130,246,.12), transparent 60%);
+}
+.paid__inner{ position:relative; z-index:1; padding:16px 16px 14px; }
+
+.paid__head{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:10px; }
+.paid__brand{ display:flex; align-items:center; gap:10px; min-width:0; }
+.paid__brand img{ width:34px; height:34px; border-radius:12px; object-fit:cover; }
+.paid__brandText{ line-height:1.05; min-width:0; }
+.paid__brandText b{ font-weight:900; display:block; }
+.paid__brandText span{ display:block; font-size:12px; opacity:.55; margin-top:2px; }
+
+.paid__headRight{ display:flex; align-items:center; gap:10px; }
+
+.paid__x{
+  width:44px; height:44px; border-radius:14px;
+  border:1px solid rgba(255,255,255,.10);
+  background: rgba(255,255,255,.04);
+  color: rgba(255,255,255,.86);
+  display:grid; place-items:center;
+  cursor:pointer;
+}
+
+.paid__title{
+  text-align:center;
+  font-weight:1000;
+  font-size: clamp(30px, 8vw, 44px);
+  letter-spacing:.06em;
+  margin:6px 0 4px;
+  text-transform:uppercase;
+  text-shadow: 0 0 12px rgba(34,197,94,.55), 0 0 30px rgba(34,197,94,.35);
+}
+.paid__sub{ text-align:center; font-size:13px; opacity:.65; margin:0 0 12px; }
+
+.paid__grid{ display:grid; grid-template-columns:1fr; gap:10px; }
+.paidRow{
+  display:flex; align-items:flex-start; justify-content:space-between; gap:12px;
+  padding:12px 12px; border-radius:16px;
+  background: rgba(255,255,255,.035);
+  border:1px solid rgba(255,255,255,.08);
+}
+.paidRow .k{ font-size:12px; opacity:.55; margin-bottom:4px; }
+.paidRow .v{ font-weight:900; font-size:14px; letter-spacing:.2px; word-break:break-word; }
+.paidRow .right{ text-align:right; }
+.mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono","Courier New", monospace; letter-spacing:.3px; }
+
+/* ===== Watermark Box ===== */
+.paid__wmWrap{
+  margin-top:12px;
+  border-radius:18px;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.08);
+  background: transparent;
+  position:relative;
+}
+
+/* canvas paling bawah */
+#paidWmCanvas{
+  width:100%;
+  height:220px;
+  display:block;
+  position:relative;
+  z-index: 1;
+}
+
+/* mask di atas canvas */
+.paid__wmMask{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:
+    radial-gradient(320px 160px at 30% 40%, rgba(34,197,94,.18), transparent 70%),
+    radial-gradient(260px 160px at 80% 70%, rgba(59,130,246,.14), transparent 70%),
+    linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0));
+  mix-blend-mode: screen;
+  opacity:.95;
+  z-index: 4;
+}
+
+/* ===== QRIS Overlay (BIG) + TRX LABEL (SMALL) =====
+HTML:
+<div class="paid__qrisOverlay" aria-hidden="true">
+  <img src="./img/payments/qris.png" alt="QRIS" />
+  <div class="paidTrxLabel" id="paidTrxMini">—</div>
+</div>
+*/
+.paid__qrisOverlay{
+  position:absolute;
+  left:50%;
+  bottom:14px;
+  transform: translateX(-50%);
+  z-index: 10;          /* ✅ di atas mask */
+  pointer-events:none;
+
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* ===== QRIS Overlay (QRIS TOP, ID BELOW) ===== */
+.paid__qrisOverlay{
+  position:absolute;
+  left:50%;
+  bottom:14px;
+  transform: translateX(-50%);
+  z-index: 10;
+  pointer-events:none;
+
+  display:flex;
+  flex-direction:column;   /* ✅ atas -> bawah */
+  align-items:center;
+  gap:6px;
+
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* ✅ QRIS tampil duluan (atas) */
+.paid__qrisOverlay img{
+  order: 1;
+  width: 150px;            /* gedein/kecilin di sini */
+  height:auto;
+  opacity: .95;
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  filter: drop-shadow(0 10px 26px rgba(0,0,0,.45));
+}
+
+/* ✅ ID trx kecil di bawah QRIS */
+.paidTrxLabel{
+  order: 2;
+  font-size: 10px;
+  line-height: 1.1;
+  opacity: .55;
+  letter-spacing: .10em;
+  text-transform: uppercase;
+
+  max-width: 240px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+
+/* ===== Hint ===== */
+.paid__hint{ margin-top:10px; text-align:center; font-size:12px; opacity:.55; }
+
+@media (min-width:520px){
+  #paidWmCanvas{ height:240px; }
+}
+/* === TUNING QRIS OVERLAY (posisi/size/terang) === */
+:root{
+  --qris-size: 160px;    /* gede-kecil logo */
+  --qris-up: 18px;       /* naik (angka makin besar = makin naik) */
+  --qris-opacity: .98;   /* terang (0.6 - 1) */
+  --qris-bright: 1.90;   /* brightness */
+}
+
+/* wrapper overlay (yang ada <img qris> + <div id="paidTrxMini">) */
+.paid__qrisOverlay{
+  position:absolute;
+  left:50%;
+  bottom:10px; /* base posisi */
+  transform: translateX(-50%) translateY(calc(-1 * var(--qris-up)));
+  z-index: 10;
+}
+
+/* gambar QRIS */
+.paid__qrisOverlay img{
+  width: var(--qris-size);
+  height:auto;
+  opacity: var(--qris-opacity);
+  filter: brightness(var(--qris-bright)) drop-shadow(0 10px 26px rgba(0,0,0,.45));
+}

@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>LevPay — Bayar via QRIS</title>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- CSS (order penting) -->
+    <link rel="stylesheet" href="./styles/base.css" />
+    <link rel="stylesheet" href="./styles/components.layout.css" />
+    <link rel="stylesheet" href="./styles/components.css" />
+    <link rel="stylesheet" href="./styles/components.modals.css" />
+    <link rel="stylesheet" href="./styles/components.interactions.css" />
+    <link rel="stylesheet" href="./styles/components.paid.css" />
+
+    <!-- History styles -->
+    <link rel="stylesheet" href="./styles/tx.paid.history.css" />
+    <link rel="stylesheet" href="./styles/components.history.css" />
+  </head>
+
+  <body>
+    <!-- Background -->
+    <div class="bg">
+      <div class="bg__blob bg__blob--a"></div>
+      <div class="bg__blob bg__blob--b"></div>
+      <div class="bg__noise"></div>
+    </div>
+
+    <!-- CONFIRM MODAL (custom) -->
+    <section class="sheet sheet--mini" id="confirmSheet" aria-hidden="true">
+      <div class="sheet__panel sheet__panel--mini">
+        <div class="sheet__head">
+          <div class="sheet__title" id="confirmTitle">Konfirmasi</div>
+          <button class="sheet__close" id="confirmClose" aria-label="Tutup" type="button">✕</button>
+        </div>
+
+        <div class="miniForm">
+          <div class="muted" id="confirmText" style="line-height: 1.6">—</div>
+
+          <div class="miniBtnRow">
+            <button class="btn btn--ghost" id="confirmNo" type="button">Batal</button>
+            <button class="btn btn--primary" id="confirmYes" type="button">Oke</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- NAV -->
+    <header class="nav">
+      <div class="nav__inner">
+        <a class="brand" href="#home">
+          <img class="brand__logo" src="./img/logo.png" alt="LevPay" />
+          <div class="brand__text">
+            <div class="brand__name">LevPay</div>
+            <div class="brand__tag">Bayar via QRIS</div>
+          </div>
+        </a>
+
+        <nav class="menu" aria-label="Menu">
+          <a class="menu__item" href="#home" data-nav>Home</a>
+          <a class="menu__item" href="#dashboard" data-nav>Dashboard</a>
+          <a class="menu__item" href="#faq" data-nav>FAQ</a>
+        </nav>
+
+        <button class="menu__burger" id="burgerBtn" aria-label="Buka menu" type="button">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+
+      <div class="menuMobile" id="menuMobile">
+        <a class="menuMobile__item" href="#home" data-nav>Home</a>
+        <a class="menuMobile__item" href="#dashboard" data-nav>Dashboard</a>
+        <a class="menuMobile__item" href="#faq" data-nav>FAQ</a>
+      </div>
+    </header>
+
+    <main class="container" id="home">
+      <!-- HERO -->
+      <section class="hero">
+        <div class="hero__badge">
+          <span class="dot"></span>
+          SECURE • FAST • REALTIME
+        </div>
+
+        <h1 class="hero__title">
+          Bayar via <span class="grad">QRIS</span> — nominal suka-suka kamu.
+        </h1>
+
+        <p class="hero__desc">
+          Buat QR, scan, lalu tunggu status <b>otomatis</b>. Semua request dibuat <b>server-side</b>
+          biar aman dan konsisten.
+        </p>
+      </section>
+
+      <!-- CREATE / DASHBOARD -->
+      <section id="dashboard" class="section">
+        <div class="card">
+          <div class="card__head">
+            <h2 class="card__title">Buat Pembayaran</h2>
+            <span class="pill" id="dashPill">Siap</span>
+          </div>
+
+          <div class="form">
+            <label class="field">
+              <span class="field__label">Nominal (IDR)</span>
+              <div class="field__inputWrap">
+                <span class="field__prefix">Rp</span>
+                <input
+                  id="amountInput"
+                  inputmode="numeric"
+                  placeholder="Contoh: 10000"
+                  autocomplete="off"
+                />
+              </div>
+              <span class="field__hint">
+                Pilih preset atau ketik manual. QR dibuat aman oleh server, status dipantau otomatis.
+              </span>
+            </label>
+
+            <label class="field">
+              <span class="field__label">Kode Voucher (opsional)</span>
+              <div class="field__inputWrap">
+                <input id="voucherInput" placeholder="Contoh: HEMAT10" autocomplete="off" />
+              </div>
+              <span class="field__hint">
+                Masukkan kode voucher jika ada. Promo bulanan otomatis terpakai bila tersedia.
+              </span>
+            </label>
+
+            <div class="chipsBlock">
+              <div class="chips" id="chips"></div>
+              <button class="chip chip--plus" id="addPresetBtn" type="button" aria-label="Tambah preset">
+                + Preset
+              </button>
+            </div>
+
+            <div class="gap16"></div>
+
+            <button class="btn btn--primary btn--full" id="createBtn" type="button">Buat QR</button>
+            <button class="btn btn--ghost btn--full" id="cancelBtn" type="button">Batal</button>
+
+            <div class="gap14"></div>
+
+            <div class="dashDummy dashDummy--2">
+              <div class="dashCard">
+                <div class="dashCard__k">Transaksi Hari Ini</div>
+                <div class="dashCard__v">128</div>
+                <div class="dashCard__s">+12% dari kemarin</div>
+              </div>
+              <div class="dashCard">
+                <div class="dashCard__k">Success Rate</div>
+                <div class="dashCard__v">98.7%</div>
+                <div class="dashCard__s">Realtime watcher</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cara Pakai -->
+        <div class="section__head section__head--center" id="howto">
+          <h3 class="section__title">Cara Pakai</h3>
+          <p class="section__desc">3 langkah simpel, status otomatis.</p>
+        </div>
+
+        <div class="howGrid">
+          <div class="howCard tapCard" role="button" tabindex="0">
+            <div class="howCard__num">1</div>
+            <div class="howCard__title">Input nominal</div>
+            <div class="howCard__text">
+              Pilih preset atau ketik manual, lalu klik <b>Buat QR</b>.
+            </div>
+          </div>
+
+          <div class="howCard tapCard" role="button" tabindex="0">
+            <div class="howCard__num">2</div>
+            <div class="howCard__title">Scan QRIS</div>
+            <div class="howCard__text">
+              Scan dari aplikasi e-wallet/bank kamu, cek nominalnya.
+            </div>
+          </div>
+
+          <div class="howCard tapCard" role="button" tabindex="0">
+            <div class="howCard__num">3</div>
+            <div class="howCard__title">Tunggu konfirmasi</div>
+            <div class="howCard__text">
+              Watcher update status realtime. Kalau paid, muncul halaman sukses.
+            </div>
+          </div>
+        </div>
+
+        <!-- PAID HISTORY INLINE -->
+        <div class="section__head section__head--center" id="paidHistory">
+          <h3 class="section__title">Riwayat Berhasil</h3>
+          <p class="section__desc">
+            Cuma 10 terbaru. Tap item buat buka layar <b>BERHASIL</b>.
+          </p>
+        </div>
+
+        <div class="card paidCard">
+          <div class="paidHead">
+            <div class="paidHead__left">
+              <div class="paidHead__title">Paid History</div>
+              <div class="paidHead__sub muted">Auto masuk setelah status jadi PAID</div>
+            </div>
+            <span class="pill pill--muted" id="paidInlineMeta">Total 0 (tampil 0)</span>
+          </div>
+
+          <div class="paidSearchRow">
+            <div class="paidSearchWrap">
+              <span class="paidSearchIcon">⌕</span>
+              <input
+                id="paidInlineSearch"
+                class="paidInlineSearch"
+                placeholder="Cari ID / nama / e-wallet / voucher…"
+                autocomplete="off"
+              />
+              <button class="paidSearchClear" id="paidInlineClearSearch" type="button" aria-label="Clear">
+                ✕
+              </button>
+            </div>
+
+            <button class="btn btn--ghost paidDangerBtn" id="paidInlineClearAll" type="button">Hapus</button>
+          </div>
+
+          <div id="paidInlineList"></div>
+
+          <div class="paidFoot muted">Data ini lokal di device. Mau global? baru kirim ke server.</div>
+        </div>
+
+        <!-- Supported payments -->
+        <div class="section__head section__head--center" id="supported">
+          <h3 class="section__title">Pembayaran yang didukung</h3>
+          <p class="section__desc">Scan QRIS dari aplikasi pilihan kamu.</p>
+        </div>
+
+        <div class="payGrid">
+  <div class="payBox tapCard" role="button" tabindex="0"><img src="./img/payments/qris.png" alt="QRIS" /></div>
+  <div class="payBox tapCard" role="button" tabindex="0"><img src="./img/payments/dana.png" alt="DANA" /></div>
+  <div class="payBox tapCard" role="button" tabindex="0"><img src="./img/payments/ovo.png" alt="OVO" /></div>
+  <div class="payBox tapCard" role="button" tabindex="0"><img src="./img/payments/bank.png" alt="BANK" /></div>
+</div>
+      </section>
+
+      <!-- FAQ -->
+      <section class="section" id="faq">
+        <div class="card">
+          <div class="card__head">
+            <h2 class="card__title">FAQ</h2>
+            <span class="pill pill--muted">Tap untuk buka</span>
+          </div>
+          <div class="faq" id="faqRoot"></div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer__inner">
+          <span>© <span id="year"></span> LevPay • All rights reserved</span>
+          <span class="footer__sep">•</span>
+          <span class="muted">QRIS • Realtime Status</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- Bottom loader -->
+    <div class="bottomLoader" id="bottomLoader" aria-hidden="true">
+      <div class="bottomLoader__bar"></div>
+    </div>
+
+    <!-- Tx bar -->
+    <button class="txBar" id="txBar" aria-hidden="true" type="button">
+      <div class="txBar__left">
+        <div class="txBar__title">Transaksi berjalan</div>
+        <div class="txBar__sub mono" id="txBarId">—</div>
+      </div>
+      <div class="txBar__right">
+        <span class="txBar__pill" id="txBarStatus">PENDING</span>
+        <span class="txBar__chev">▴</span>
+      </div>
+    </button>
+
+    <!-- QR SHEET -->
+    <section class="sheet" id="qrSheet" aria-hidden="true">
+      <div class="sheet__panel">
+        <div class="sheet__head">
+          <div class="sheet__title">Pembayaran QRIS</div>
+          <button class="sheet__close" id="closeSheetBtn" aria-label="Tutup" type="button">✕</button>
+        </div>
+
+        <div class="steps" id="steps">
+          <div class="step" id="step1">
+            <div class="step__dot">1</div>
+            <div class="step__text">Menghubungkan ke server…</div>
+          </div>
+          <div class="step" id="step2">
+            <div class="step__dot">2</div>
+            <div class="step__text">Membuat QR Code…</div>
+          </div>
+          <div class="step" id="step3">
+            <div class="step__dot">3</div>
+            <div class="step__text">Menyiapkan tampilan…</div>
+          </div>
+        </div>
+
+        <div class="qrWrap qrWrap--hidden" id="qrWrap">
+          <div class="qrCard" id="qrCard">
+            <div class="qrCard__qr">
+              <img id="qrImg" alt="QRIS" />
+            </div>
+
+            <div class="qrMeta">
+              <div class="liveStatus liveStatus--top" id="liveStatus">
+                <span class="spinner"></span>
+                <span id="liveText">Menunggu pembayaran…</span>
+              </div>
+
+              <div class="kv">
+                <div class="kv__k">ID Transaksi</div>
+                <div class="kv__v mono" id="qr_id">—</div>
+              </div>
+              <div class="kv">
+                <div class="kv__k">Nominal</div>
+                <div class="kv__v" id="qr_amt">—</div>
+              </div>
+              <div class="kv">
+                <div class="kv__k">Diskon</div>
+                <div class="kv__v" id="qr_disc">—</div>
+              </div>
+              <div class="kv">
+                <div class="kv__k">Total Bayar</div>
+                <div class="kv__v" id="qr_final">—</div>
+              </div>
+              <div class="kv">
+                <div class="kv__k">Promo Terpakai</div>
+                <div class="kv__v" id="qr_applied">—</div>
+              </div>
+              <div class="kv">
+                <div class="kv__k">Expired</div>
+                <div class="kv__v" id="qr_exp">—</div>
+              </div>
+
+              <div class="btnRow">
+                <button class="btn btn--ghost" id="downloadQrBtn" type="button">Download QR</button>
+                <button class="btn btn--primary" id="copyQrIdBtn" type="button">Salin ID</button>
+              </div>
+
+              <button class="btn btn--ghost btn--full" id="cancelQrBtn" type="button">Batalkan QR</button>
+
+              <div class="countdown">
+                <div class="countdown__label">Sisa waktu</div>
+                <div class="countdown__time mono" id="countdown">—</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAID SCREEN -->
+    <section class="paid" id="paidScreen" aria-hidden="true">
+      <div class="paid__backdrop"></div>
+
+      <div class="paid__modal" role="dialog" aria-modal="true" aria-label="Pembayaran Berhasil">
+        <div class="paid__inner">
+          <div class="paid__head">
+            <div class="paid__brand">
+              <img src="./img/logo.png" alt="LevPay" />
+              <div class="paid__brandText">
+                <b>LevPay</b>
+                <span>Payment verification</span>
+              </div>
+            </div>
+
+            <div class="paid__headRight">
+              <button class="paid__x" id="closePaidBtn" aria-label="Tutup" type="button">✕</button>
+            </div>
+          </div>
+
+          <div class="paid__title">BERHASIL</div>
+          <div class="paid__sub" id="paidSub">
+            Pembayaran sudah diterima & terverifikasi oleh LevPay.
+          </div>
+
+          <div class="paid__grid">
+            <div class="paidRow">
+              <div>
+                <div class="k">Nominal</div>
+                <div class="v" id="paidAmount">—</div>
+              </div>
+              <div class="right">
+                <div class="k">Waktu</div>
+                <div class="v" id="paidTime">—</div>
+              </div>
+            </div>
+
+            <div class="paidRow">
+              <div>
+                <div class="k">ID Transaksi</div>
+                <div class="v mono" id="paidCode">—</div>
+              </div>
+              <div class="right">
+                <div class="k">Nama</div>
+                <div class="v" id="paidName">—</div>
+              </div>
+            </div>
+
+            <div class="paidRow">
+              <div>
+                <div class="k">E-Wallet / Bank</div>
+                <div class="v" id="paidVia">—</div>
+              </div>
+              <div class="right">
+                <div class="k">Voucher</div>
+                <div class="v" id="paidVoucher">—</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="paid__wmWrap" aria-label="Watermark verifikasi">
+            <canvas id="paidWmCanvas"></canvas>
+
+            <div class="paid__qrisOverlay">
+              <img src="./img/payments/qris.png" alt="QRIS" />
+              <div class="paidTrxLabel" id="paidTrxMini">—</div>
+            </div>
+
+            <div class="paid__wmMask"></div>
+          </div>
+
+          <div class="paid__hint">
+            Tips : Screenshot bukti pembayaran ini dan beritahu admin.
+          </div>
+
+          <button class="btn btn--primary btn--full" id="closePaidBtn2" type="button">Selesai</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADD PRESET MINI MODAL -->
+    <section class="sheet sheet--mini" id="presetSheet" aria-hidden="true">
+      <div class="sheet__panel sheet__panel--mini">
+        <div class="sheet__head">
+          <div class="sheet__title">Tambah Preset</div>
+          <button class="sheet__close" id="closePresetBtn" aria-label="Tutup" type="button">✕</button>
+        </div>
+
+        <div class="miniForm">
+          <label class="miniField">
+            <div class="miniField__label">Nominal (angka saja)</div>
+            <div class="miniField__wrap">
+              <span class="miniField__prefix">Rp</span>
+              <input id="presetInput" inputmode="numeric" placeholder="Contoh: 25000" />
+            </div>
+            <div class="miniField__hint">Preset tersimpan di perangkat HP ini.</div>
+          </label>
+
+          <div class="miniBtnRow">
+            <button class="btn btn--ghost" id="presetCancelBtn" type="button">Batal</button>
+            <button class="btn btn--primary" id="presetSaveBtn" type="button">Simpan</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAID HISTORY POPUP (dimatiin biar gak dobel) -->
+    <button
+      class="paidFab"
+      id="paidFab"
+      aria-hidden="true"
+      type="button"
+      aria-label="Riwayat Paid"
+      style="display: none !important"
+    >
+      <span class="paidFab__icon">🧾</span>
+      <span class="paidFab__count" id="paidFabCount">0</span>
+    </button>
+
+    <section class="paidSheet" id="paidSheet" aria-hidden="true" style="display: none !important">
+      <div class="paidSheet__backdrop" id="paidSheetBackdrop"></div>
+      <div class="paidSheet__panel" role="dialog" aria-modal="true" aria-label="Riwayat Pembayaran Berhasil">
+        <div class="paidSheet__head">
+          <div class="paidSheet__title">
+            <b>Riwayat Paid</b>
+            <span class="muted">• cuma yang sukses</span>
+          </div>
+          <button class="paidSheet__close" id="paidSheetClose" type="button" aria-label="Tutup">✕</button>
+        </div>
+
+        <div class="paidSheet__search">
+          <input
+            id="paidSearchInput"
+            class="paidSearchInput"
+            placeholder="Cari ID / nama / e-wallet / voucher…"
+            autocomplete="off"
+          />
+          <button class="paidSearchClear" id="paidSearchClear" type="button" aria-label="Clear">✕</button>
+        </div>
+
+        <div class="paidSheet__meta">
+          <div class="muted" id="paidSheetMeta">—</div>
+          <button class="btn btn--ghost paidClearBtn" id="paidClearAllBtn" type="button">Hapus semua</button>
+        </div>
+
+        <div class="paidList" id="paidList"></div>
+
+        <div class="paidSheet__foot muted">
+          Tip: tap item buat buka UI “BERHASIL” lagi. Ini local di device (kalo mau global, baru nyimpen ke server).
+        </div>
+      </div>
+    </section>
+
+    <div class="paidStack" id="paidStack" aria-hidden="true" style="display: none !important"></div>
+
+    <!-- JS (order penting) -->
+    <script>
+      window.LevPayAPIBase = "https://levpay-api.vercel.app";
+      window.LevPayLegacyActionMode = true;
+    </script>
+
+    <script src="./scripts/api.js"></script>
+    <script src="./scripts/storage.js"></script>
+    <script src="./scripts/ui.js"></script>
+    <script src="./scripts/presets.js"></script>
+    <script src="./scripts/payments.core.ui.js"></script>
+    <script src="./scripts/payments.core.flow.js"></script>
+    <script src="./scripts/paid.js"></script>
+    <script src="./scripts/payments.bind.js"></script>
+    <script src="./scripts/tx.inject.js"></script>
+    <script src="./scripts/faq.js"></script>
+    <script src="./scripts/app.js"></script>
+  </body>
+</html>

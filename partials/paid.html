@@ -1,0 +1,94 @@
+<!-- partials/paid-modal.html -->
+<section class="paid" id="paidScreen" aria-hidden="true">
+  <div class="paidModal" role="dialog" aria-modal="true" aria-label="Status Pembayaran">
+    <div class="paidInner">
+      <div class="paidTop">
+        <div class="paidBrand">
+          <div class="paidMark">L</div>
+          <div class="paidBrandTxt">
+            <b>LevPay</b>
+            <div>Payment verification</div>
+          </div>
+        </div>
+        <button class="paidX" id="paidCloseX" type="button" aria-label="Tutup">✕</button>
+      </div>
+
+      <div class="paidHero">
+        <div class="paidHeroGlow"></div>
+
+        <div class="paidStatusRow">
+          <div class="paidBadge">
+            <span class="paidDot"></span>
+            <span class="paidBadgeText">STATUS</span>
+          </div>
+          <div class="paidOkIcon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M20 6L9 17l-5-5" stroke="rgba(255,255,255,.95)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+
+        <div class="paidBig" id="paidTitle">BERHASIL</div>
+
+        <!-- SUB DIGANTI LOGO QRIS -->
+        <div class="paidPayLogoWrap is-pill" id="paidPayLogoWrap" aria-label="Metode pembayaran">
+          <img id="paidPayLogo" alt="QRIS" src="./img/qris.png">
+        </div>
+
+        <div class="paidGrid">
+          <div class="paidRow">
+            <div>
+              <div class="paidK">Nominal</div>
+              <div class="paidV" id="paidAmt">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="paidK">Waktu</div>
+              <div class="paidV" id="paidTime">—</div>
+            </div>
+          </div>
+
+          <div class="paidRow">
+            <div>
+              <div class="paidK">ID Transaksi</div>
+              <div class="paidV paidMono" id="paidCode">—</div>
+            </div>
+          </div>
+
+          <div class="paidRow">
+            <div>
+              <div class="paidK">Paid Via</div>
+              <div class="paidV" id="paidVia">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="paidK">Order ID</div>
+              <div class="paidV paidMono" id="paidOrder">—</div>
+            </div>
+          </div>
+
+          <div class="paidRow" id="paidVoucherRow" style="display:none;">
+            <div>
+              <div class="paidK">Voucher</div>
+              <div class="paidV" id="paidVoucher">—</div>
+            </div>
+            <div style="text-align:right">
+              <div class="paidK">Diskon</div>
+              <div class="paidV" id="paidDiscount">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="paidWmWrap" aria-label="Watermark verifikasi">
+          <canvas id="paidWm"></canvas>
+          <div class="paidWmMask"></div>
+        </div>
+
+        <div class="paidBtnRow">
+          <button class="paidBtn" id="paidShuffleBtn" type="button">Acak Verif</button>
+          <button class="paidBtn paidBtnPrimary" id="paidDoneBtn" type="button">Selesai</button>
+        </div>
+
+        <div class="paidHint">Tips: tampilan ini dibuat sulit dipalsukan (watermark + posisi acak tiap transaksi).</div>
+      </div>
+    </div>
+  </div>
+</section>
